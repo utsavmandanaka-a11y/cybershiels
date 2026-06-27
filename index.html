@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CyberShield — Security Toolkit</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --card: #1a1e2e;
+    --border: #2a2f45;
+    --accent: #00e5a0;
+    --accent2: #4f8fff;
+    --danger: #ff4d5a;
+    --warning: #ffb340;
+    --success: #00e5a0;
+    --text: #e8ecf4;
+    --muted: #6b7394;
+    --font: 'Segoe UI', system-ui, sans-serif;
+    --mono: 'Courier New', monospace;
+    --radius: 10px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  header { padding: 2rem 1.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .logo { font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
+  .logo span { color: var(--text); }
+  .tagline { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .nav-btn { padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; transition: all 0.15s; font-family: var(--font); }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.active { background: var(--accent); color: #0d0f14; border-color: var(--accent); font-weight: 600; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .tool-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.25rem; }
+  .tool-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px; }
+  .tool-title .icon { color: var(--accent); font-size: 18px; }
+  .tool-desc { font-size: 13px; color: var(--muted); margin-bottom: 1.2rem; line-height: 1.6; }
+
+  label.field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  input[type=text], textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 14px; padding: 10px 14px; font-family: var(--font); outline: none; transition: border 0.15s; }
+  input[type=text]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { height: 90px; resize: vertical; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button.action { padding: 8px 18px; border-radius: var(--radius); border: 1px solid var(--accent); background: transparent; color: var(--accent); font-size: 13px; cursor: pointer; font-weight: 600; font-family: var(--font); transition: all 0.15s; }
+  button.action:hover { background: var(--accent); color: #0d0f14; }
+  button.copy-btn { padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; font-family: var(--font); transition: all 0.15s; }
+  button.copy-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .result { margin-top: 14px; padding: 14px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); font-size: 13px; color: var(--text); font-family: var(--mono); word-break: break-all; line-height: 1.7; display: none; }
+  .result-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-family: var(--font); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .strength-bar { height: 5px; border-radius: 3px; background: var(--border); margin-top: 10px; overflow: hidden; }
+  .strength-fill { height: 100%; border-radius: 3px; transition: width 0.3s, background 0.3s; width: 0%; }
+
+  .checklist { list-style: none; }
+  .checklist li { padding: 5px 0; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .checklist li.ok { color: var(--success); }
+  .checklist li.fail { color: var(--danger); }
+
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type=checkbox] { margin-top: 2px; accent-color: var(--accent); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+  .check-item span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .check-item:hover span { color: var(--text); }
+
+  .score-row { display: flex; align-items: center; gap: 14px; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .score-num { font-size: 32px; font-weight: 700; color: var(--accent); }
+  .badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-danger { background: rgba(255,77,90,0.15); color: var(--danger); border: 1px solid rgba(255,77,90,0.3); }
+  .badge-warning { background: rgba(255,179,64,0.15); color: var(--warning); border: 1px solid rgba(255,179,64,0.3); }
+  .badge-info { background: rgba(79,143,255,0.15); color: var(--accent2); border: 1px solid rgba(79,143,255,0.3); }
+  .badge-success { background: rgba(0,229,160,0.15); color: var(--success); border: 1px solid rgba(0,229,160,0.3); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+  .range-val { font-size: 13px; color: var(--accent); font-weight: 600; margin-top: 4px; }
+
+  .tip-box { background: rgba(255,179,64,0.08); border: 1px solid rgba(255,179,64,0.25); border-radius: var(--radius); padding: 12px 16px; font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+  .tip-box strong { color: var(--warning); }
+
+  footer { text-align: center; padding: 2rem 1.5rem; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); margin-top: 2rem; }
+  #copy-confirm { font-size: 12px; color: var(--success); display: none; margin-left: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Cyber<span>Shield</span></div>
+  <div class="tagline">Free security tools — everything runs in your browser, no data is sent to any server</div>
+</header>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('password', this)">🔒 Password Check</button>
+  <button class="nav-btn" onclick="showSection('generate', this)">🔑 Generate Password</button>
+  <button class="nav-btn" onclick="showSection('hash', this)">🔏 Hash Generator</button>
+  <button class="nav-btn" onclick="showSection('base64', this)">💻 Base64</button>
+  <button class="nav-btn" onclick="showSection('checklist', this)">🛡️ Security Checklist</button>
+</nav>
+
+<main>
+
+<!-- PASSWORD STRENGTH -->
+<div id="password" class="section active">
+  <div class="tool-card">
+    <div class="tool-title"><span class="icon">🔒</span> Password Strength Checker</div>
+    <div class="tool-desc">Check how strong your password is. Everything is checked locally in your browser — no data leaves your device.</div>
+    <label class="field-label">Enter your password</label>
+    <input type="text" id="pw-input" placeholder="Type your password..." oninput="checkPassword(this.value)" />
+    <div class="strength-bar"><div class="strength-fill" id="str-bar"></div></div>
+    <div id="str-label" style="font-size:13px;color:var(--muted);margin-top:8px;min-height:18px;"></div>
+    <ul class="checklist" id="pw-checks" style="margin-top:12px;"></ul>
+  </div>
+</div>
+
+<!-- GENERATE PASSWORD -->
+<div id="generate" class="section">
+  <div class="tool-card">
+    <div class="tool-title"><span class="icon">🔑</span> Secure Password Generator</div>
+    <div class="tool-desc">Generate a cryptographically secure random password. Every click gives you a new unique password.</div>
+    <div class="grid2">
+      <div>
+        <label class="field-label">Length</label>
+        <input type="range" min="8" max="64" value="16" id="pw-len" oninput="document.getElementById('len-display').textContent=this.value; generatePw()" />
+        <div class="range-val"><span id="len-display">16</span> characters</div>
+      </div>
+      <div>
+        <label class="field-label">Options</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;padding:4px 0"><input type="checkbox" id="opt-upper" checked onchange="generatePw()" style="accent-color:var(--accent)"> Uppercase (A-Z)</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;padding:4px 0"><input type="checkbox" id="opt-num" checked onchange="generatePw()" style="accent-color:var(--accent)"> Numbers (0-9)</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;padding:4px 0"><input type="checkbox" id="opt-sym" checked onchange="generatePw()" style="accent-color:var(--accent)"> Symbols (!@#$)</label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="action" onclick="generatePw()">🔄 Generate</button>
+    </div>
+    <div id="gen-result" class="result">
+      <div class="result-label">Generated password</div>
+      <div id="gen-pw" style="font-size:15px;letter-spacing:1px;color:var(--accent);"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="copy-btn" onclick="copyPw()">📋 Copy</button>
+        <span id="copy-confirm">✓ Copied!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HASH -->
+<div id="hash" class="section">
+  <div class="tool-card">
+    <div class="tool-title"><span class="icon">🔏</span> SHA-256 Hash Generator</div>
+    <div class="tool-desc">Generate a secure hash from any text. Useful for verifying file integrity and checking password hashes.</div>
+    <label class="field-label">Enter text</label>
+    <textarea id="hash-input" placeholder="Any text..."></textarea>
+    <div class="btn-row">
+      <button class="action" onclick="genHash()">Generate hash</button>
+    </div>
+    <div id="hash-result" class="result">
+      <div class="result-label">SHA-256 Hash</div>
+      <div id="hash-val"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="copy-btn" onclick="copyText('hash-val')">📋 Copy</button>
+      </div>
+    </div>
+    <div class="tip-box"><strong>⚠️ Note:</strong> Avoid using MD5 and SHA-1 — they are weak against modern attacks. Always use SHA-256 or SHA-512.</div>
+  </div>
+</div>
+
+<!-- BASE64 -->
+<div id="base64" class="section">
+  <div class="tool-card">
+    <div class="tool-title"><span class="icon">💻</span> Base64 Encode / Decode</div>
+    <div class="tool-desc">Convert text to Base64 or decode a Base64 string back to text. Commonly used in API calls, JWT tokens, and email attachments.</div>
+    <label class="field-label">Enter text or Base64 string</label>
+    <textarea id="b64-input" placeholder="Text or Base64 string..."></textarea>
+    <div class="btn-row">
+      <button class="action" onclick="b64encode()">Encode</button>
+      <button class="action" onclick="b64decode()">Decode</button>
+    </div>
+    <div id="b64-result" class="result">
+      <div class="result-label" id="b64-label">Result</div>
+      <div id="b64-val"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="copy-btn" onclick="copyText('b64-val')">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div id="checklist" class="section">
+  <div class="tool-card">
+    <div class="tool-title"><span class="icon">🛡️</span> Personal Security Checklist</div>
+    <div class="tool-desc">Audit your online security. Check off everything you already follow.</div>
+    <div id="checklist-items"></div>
+    <div class="score-row">
+      <div class="score-num" id="score-display">0/10</div>
+      <div>
+        <div id="score-badge"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px" id="score-msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  CyberShield — All tools run entirely in your browser. No data is sent to any server.
+</footer>
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function checkPassword(pw) {
+  const checks = [
+    { label: 'At least 8 characters', ok: pw.length >= 8 },
+    { label: 'At least 12 characters (stronger)', ok: pw.length >= 12 },
+    { label: 'Uppercase letter (A-Z)', ok: /[A-Z]/.test(pw) },
+    { label: 'Lowercase letter (a-z)', ok: /[a-z]/.test(pw) },
+    { label: 'Number (0-9)', ok: /[0-9]/.test(pw) },
+    { label: 'Special character (!@#$...)', ok: /[^A-Za-z0-9]/.test(pw) },
+    { label: 'No common patterns (123, abc, password)', ok: !/123|abc|qwerty|password/i.test(pw) },
+  ];
+  const score = checks.filter(c => c.ok).length;
+  const pct = Math.round((score / checks.length) * 100);
+  const colors = ['#ff4d5a','#ff4d5a','#ffb340','#ffb340','#4f8fff','#00e5a0','#00e5a0'];
+  const labels = ['Very weak','Weak','Fair','Moderate','Good','Strong','Very strong'];
+  const bar = document.getElementById('str-bar');
+  bar.style.width = pw ? pct + '%' : '0%';
+  bar.style.background = colors[score] || '#00e5a0';
+  document.getElementById('str-label').textContent = pw ? labels[score] || 'Very strong' : '';
+  document.getElementById('pw-checks').innerHTML = pw ? checks.map(c =>
+    `<li class="${c.ok ? 'ok' : 'fail'}">${c.ok ? '✓' : '✗'} ${c.label}</li>`
+  ).join('') : '';
+}
+
+async function genHash() {
+  const text = document.getElementById('hash-input').value;
+  if (!text) return;
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.digest('SHA-256', enc.encode(text));
+  const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('hash-val').textContent = hex;
+  document.getElementById('hash-result').style.display = 'block';
+}
+
+function b64encode() {
+  const txt = document.getElementById('b64-input').value;
+  const el = document.getElementById('b64-result');
+  try {
+    document.getElementById('b64-val').textContent = btoa(unescape(encodeURIComponent(txt)));
+    document.getElementById('b64-label').textContent = 'Encoded (Base64)';
+    el.style.display = 'block';
+  } catch(e) {
+    document.getElementById('b64-val').innerHTML = '<span style="color:var(--danger)">Error: Invalid input</span>';
+    el.style.display = 'block';
+  }
+}
+
+function b64decode() {
+  const txt = document.getElementById('b64-input').value;
+  const el = document.getElementById('b64-result');
+  try {
+    document.getElementById('b64-val').textContent = decodeURIComponent(escape(atob(txt)));
+    document.getElementById('b64-label').textContent = 'Decoded (Text)';
+    el.style.display = 'block';
+  } catch(e) {
+    document.getElementById('b64-val').innerHTML = '<span style="color:var(--danger)">Error: Not valid Base64</span>';
+    el.style.display = 'block';
+  }
+}
+
+const checklistData = [
+  'Use a different password for every account',
+  'Use a password manager (Bitwarden, 1Password)',
+  '2FA / OTP enabled on important accounts',
+  'Keep software and OS always up to date',
+  'Use a VPN on public Wi-Fi',
+  'Can identify phishing emails',
+  'Reviewed privacy settings on social media',
+  'Regular backups of important data',
+  'Antivirus / security software installed',
+  'All passwords are strong and unique (8+ chars, mixed)'
+];
+
+function initChecklist() {
+  const div = document.getElementById('checklist-items');
+  div.innerHTML = checklistData.map(item =>
+    `<label class="check-item">
+      <input type="checkbox" onchange="updateScore()">
+      <span>${item}</span>
+    </label>`
+  ).join('');
+  updateScore();
+}
+
+function updateScore() {
+  const checked = document.querySelectorAll('#checklist-items input:checked').length;
+  const total = checklistData.length;
+  document.getElementById('score-display').textContent = checked + '/' + total;
+  const pct = Math.round((checked / total) * 100);
+  let badge, msg;
+  if (pct < 40) { badge = '<span class="badge badge-danger">High Risk 🚨</span>'; msg = 'Your security posture is weak. Take action soon.'; }
+  else if (pct < 70) { badge = '<span class="badge badge-warning">Moderate Risk ⚠️</span>'; msg = 'A good start, but some gaps remain.'; }
+  else if (pct < 90) { badge = '<span class="badge badge-info">Good 👍</span>'; msg = 'Solid security. Just a few steps left.'; }
+  else { badge = '<span class="badge badge-success">Excellent ✅</span>'; msg = 'Your security is excellent!'; }
+  document.getElementById('score-badge').innerHTML = badge;
+  document.getElementById('score-msg').textContent = msg;
+}
+
+function generatePw() {
+  const len = parseInt(document.getElementById('pw-len').value);
+  let chars = 'abcdefghijklmnopqrstuvwxyz';
+  if (document.getElementById('opt-upper').checked) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (document.getElementById('opt-num').checked) chars += '0123456789';
+  if (document.getElementById('opt-sym').checked) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+  const arr = new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  const pw = Array.from(arr).map(n => chars[n % chars.length]).join('');
+  document.getElementById('gen-pw').textContent = pw;
+  document.getElementById('gen-result').style.display = 'block';
+  document.getElementById('copy-confirm').style.display = 'none';
+}
+
+function copyPw() {
+  navigator.clipboard.writeText(document.getElementById('gen-pw').textContent).then(() => {
+    const el = document.getElementById('copy-confirm');
+    el.style.display = 'inline';
+    setTimeout(() => el.style.display = 'none', 2000);
+  });
+}
+
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+}
+
+initChecklist();
+generatePw();
+</script>
+</body>
+</html>
